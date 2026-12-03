@@ -1,0 +1,442 @@
+{
+  "name": "Central de Notas — n8n e Google Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        192
+      ],
+      "id": "e00e67a1-b6e2-4509-a37d-16c93497bc49",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "d86c2a55-0222-4e2c-a10c-5935eaee32cd",
+      "name": "Acionamento manual"
+    },
+    {
+      "parameters": {
+        "url": "https://example.com/notas.xlsx",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        192
+      ],
+      "id": "85265fcc-ba3a-4268-97a8-263616497d8f",
+      "name": "GET_PLANILHA"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "224fe83d-2818-4fe8-9b7d-5baa2583c4e0",
+              "leftValue": "={{ $json.Nota }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "d3a6923d-57cc-4284-a523-63e735df2068",
+              "leftValue": "={{ $json.Nota }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        176
+      ],
+      "id": "0f59ad6d-520a-447c-bb10-2da51f2b44a8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fd30cf94-43f6-4de0-8875-730687ef7f95",
+              "leftValue": "={{ $json.Nota }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        64
+      ],
+      "id": "e8a76151-f312-4b76-94f9-a17d50868dca",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "runCustomScript",
+        "scriptCode": "=const aluno = {{ JSON.stringify(String($json['Nome do aluno'])) }};\nconst disciplina = {{ JSON.stringify(String($json.Disciplina)) }};\nconst nota = {{ JSON.stringify(String($json.Nota)) }};\n\ntry {\n  await $page.goto('https://example.com/central-notas');\n  await $page.waitForSelector('#form-lancamento');\n  await $page.type('#aluno', aluno);\n  await $page.type('#disciplina', disciplina);\n  await $page.type('#nota', nota);\n  await $page.click('#enviar');\n  await $page.waitForSelector('#popup-sucesso[open]');\n  await $page.click('#fechar');\n  await $page.waitForSelector('#popup-sucesso:not([open])');\n\n  return [{ status: 'sucesso', aluno, nota }];\n} catch (error) {\n  return [{ status: 'erro', aluno, nota, motivo: error.message }];\n}",
+        "options": {
+          "executablePath": "/usr/bin/chromium"
+        }
+      },
+      "type": "n8n-nodes-puppeteer.puppeteer",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "ec86b066-a2b5-4373-8444-ae2f9efe83e6",
+      "name": "Puppeteer"
+    },
+    {
+      "parameters": {
+        "operation": "runCustomScript",
+        "scriptCode": "=const aluno = {{ JSON.stringify(String($json['Nome do aluno'])) }};\nconst disciplina = {{ JSON.stringify(String($json.Disciplina)) }};\nconst nota = {{ JSON.stringify(String($json.Nota)) }};\n\ntry {\n  await $page.goto('https://example.com/central-notas');\n  await $page.waitForSelector('#form-lancamento');\n  await $page.type('#aluno', aluno);\n  await $page.type('#disciplina', disciplina);\n  await $page.type('#nota', nota);\n  await $page.click('#enviar');\n  await $page.waitForSelector('#popup-sucesso[open]');\n  await $page.click('#fechar');\n  await $page.waitForSelector('#popup-sucesso:not([open])');\n\n  return [{ status: 'sucesso', aluno, nota }];\n} catch (error) {\n  return [{ status: 'erro', aluno, nota, motivo: error.message }];\n}",
+        "options": {
+          "executablePath": "/usr/bin/chromium"
+        }
+      },
+      "type": "n8n-nodes-puppeteer.puppeteer",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        208
+      ],
+      "id": "1a057418-ddd5-40c0-8d8f-b769e41d8460",
+      "name": "Puppeteer1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/google-chat-webhook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `Central de Notas — A nota ${$json.Nota} do(a) aluno(a) ${$json['Nome do aluno']} é inválida.` }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        352
+      ],
+      "id": "51c9f010-6371-4807-be8b-397f3207bd16",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "executeOnce": false,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/google-chat-webhook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'Central de Notas — *Alunos em recuperação (' + $input.all().length + '):*\\n' + $input.all().map((i, n) => (n + 1) + '. ' + i.json['Nome do aluno'] + ' - ' + i.json.Disciplina + ' (nota ' + i.json.Nota + ')').join('\\n') }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1008,
+        192
+      ],
+      "id": "7be06bc7-400f-4eb4-ad72-dea958b75774",
+      "name": "HTTP Request1",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "executeOnce": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "eb882045-1c34-4373-9351-aa0411ff9334",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "erro",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        208
+      ],
+      "id": "341e5fa7-1e83-45b5-9b8b-41c17a46d1fd",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/google-chat-webhook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `Central de Notas — Erro ao lançar a nota ${$json.nota} do(a) aluno(a) *${$json.aluno}*. Motivo: ${$json.motivo}` }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1712,
+        112
+      ],
+      "id": "c32191e5-7079-4e1c-a168-f7c9b3b90396",
+      "name": "HTTP Request2",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "maxTries": 3,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b70c455f-dbe4-4041-b2c0-e30f9441611f",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "erro",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "3e3b37fa-270c-42c4-9584-0b4e1866b9d1",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/google-chat-webhook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `Central de Notas — Erro ao lançar a nota ${$json.nota} do(a) aluno(a) *${$json.aluno}*. Motivo: ${$json.motivo}` }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1712,
+        -96
+      ],
+      "id": "87e18117-7eb7-4a7e-bae6-1c1391839fee",
+      "name": "HTTP Request3",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "maxTries": 3,
+      "executeOnce": false
+    }
+  ],
+  "connections": {
+    "Acionamento manual": {
+      "main": [
+        [
+          {
+            "node": "GET_PLANILHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET_PLANILHA": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Puppeteer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Puppeteer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puppeteer1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Puppeteer": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
